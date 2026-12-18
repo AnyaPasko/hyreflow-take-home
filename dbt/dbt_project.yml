@@ -1,0 +1,23 @@
+name: hyreflow
+version: "1.0.0"
+config-version: 2
+profile: hyreflow
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+# Every model is rebuilt from scratch as a table (data is small), which keeps
+# rebuilds simple and idempotent.
+models:
+  hyreflow:
+    +materialized: table
+    staging:
+      +schema: staging
+    intermediate:
+      +schema: intermediate
+    marts:
+      +schema: marts
+
+flags:
+  send_anonymous_usage_stats: false

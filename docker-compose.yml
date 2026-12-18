@@ -1,0 +1,40 @@
+# Two services:
+#   db  - Postgres 16, the analytics database
+#   app - Python + dbt, runs the loader and the transformations
+# Only Docker is needed on the host. Postgres is exposed on localhost:5433
+# (not 5432) so it doesn't clash with a local Postgres install.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: analytics
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d analytics"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: analytics
+      DBT_PROFILES_DIR: /app/dbt
+    volumes:
+      - .:/app
+    working_dir: /app
+
+volumes:
+  pgdata:

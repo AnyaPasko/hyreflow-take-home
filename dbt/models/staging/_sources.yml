@@ -1,0 +1,26 @@
+version: 2
+
+# Tables created by loader/load_raw.py. Everything here is untouched raw data:
+# CSV columns are text, JSONL lines are one jsonb `payload` per row.
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: workspaces
+      - name: workspace_plan_history
+      - name: users
+      - name: plans
+      - name: provider_quotas
+      - name: enrich_runs
+      - name: credit_ledger
+      - name: product_events
+      - name: signup_attribution
+      - name: ad_spend
+      - name: subscriptions
+      - name: invoices
+      - name: crm_contacts
+      - name: scraped_profiles
+      - name: provider_calls
+        description: One row per line of raw/provider_calls/*.jsonl (_file, _line, payload).
+      - name: vendor_people
+        description: One row per line of raw/people/vendor_people.jsonl (_file, _line, payload).
