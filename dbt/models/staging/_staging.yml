@@ -1,0 +1,161 @@
+version: 2
+
+# One staging model per raw table: renamed, typed and cleaned, no business logic.
+# Tests here check that each fix worked and that keys are reliable.
+
+models:
+  - name: stg_workspaces
+    columns:
+      - name: workspace_id
+        data_tests: [unique, not_null]
+      - name: current_plan
+        data_tests:
+          - accepted_values: {arguments: {values: [free, starter, growth, scale]}}
+      - name: is_byok
+        data_tests: [not_null]
+
+  - name: stg_workspace_plan_history
+    columns:
+      - name: workspace_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_workspaces'), field: workspace_id}}
+      - name: effective_from
+        data_tests: [not_null]
+
+  - name: stg_users
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: workspace_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_workspaces'), field: workspace_id}}
+
+  - name: stg_plans
+    columns:
+      - name: plan
+        data_tests: [unique, not_null]
+
+  - name: stg_provider_quotas
+    data_tests:
+      - unique_combination: {arguments: {columns: [provider, month]}}
+
+  - name: stg_enrich_runs
+    columns:
+      - name: run_id
+        data_tests: [unique, not_null]
+      - name: status
+        description: succeeded / failed / cancelled / running, mapped from 11 raw spellings.
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [succeeded, failed, cancelled, running]}}
+      - name: workspace_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_workspaces'), field: workspace_id}}
+      - name: queue_seconds
+        description: Seconds from submitted to picked up, floored at 0 for clock skew.
+        data_tests: [not_null]
+
+  - name: stg_credit_ledger
+    columns:
+      - name: entry_id
+        data_tests: [unique, not_null]
+      - name: kind
+        data_tests:
+          - accepted_values: {arguments: {values: [reserve, charge, release, refund]}}
+      - name: run_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_enrich_runs'), field: run_id}}
+
+  - name: stg_provider_calls
+    columns:
+      - name: call_id
+        data_tests: [unique, not_null]
+      - name: provider
+        data_tests:
+          - accepted_values: {arguments: {values: [provider_a, provider_b, provider_c, provider_d, provider_e, provider_f]}}
+      - name: field
+        data_tests:
+          - accepted_values: {arguments: {values: [email, linkedin, phone, company]}}
+      - name: result
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [hit, miss, error]}}
+      - name: key_type
+        data_tests:
+          - accepted_values: {arguments: {values: [managed, byok]}}
+      - name: called_at
+        data_tests: [not_null]
+      - name: cost_usd
+        data_tests: [not_null]
+      - name: run_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_enrich_runs'), field: run_id}}
+
+  - name: stg_product_events
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_at
+        data_tests: [not_null]
+
+  - name: stg_signup_attribution
+    columns:
+      - name: workspace_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships: {arguments: {to: ref('stg_workspaces'), field: workspace_id}}
+
+  - name: stg_ad_spend
+    data_tests:
+      - unique_combination: {arguments: {columns: [spend_date, platform, campaign]}}
+    columns:
+      - name: spend_usd
+        data_tests: [not_null]
+      - name: source
+        data_tests: [not_null]
+
+  - name: stg_subscriptions
+    columns:
+      - name: subscription_id
+        data_tests: [unique, not_null]
+      - name: billing_period
+        data_tests:
+          - accepted_values: {arguments: {values: [monthly, annual]}}
+      - name: mrr_usd
+        data_tests: [not_null]
+
+  - name: stg_invoices
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values: {arguments: {values: [paid, failed, void, refunded]}}
+      - name: subscription_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_subscriptions'), field: subscription_id}}
+
+  - name: stg_vendor_people
+    columns:
+      - name: vendor_id
+        data_tests: [unique, not_null]
+
+  - name: stg_vendor_people_emails
+    data_tests:
+      - unique_combination: {arguments: {columns: [vendor_id, email]}}
+
+  - name: stg_crm_contacts
+    columns:
+      - name: crm_id
+        data_tests: [unique, not_null]
+      - name: phone
+        description: E.164 format, or null when the source had a placeholder.
+
+  - name: stg_scraped_profiles
+    columns:
+      - name: scraped_id
+        data_tests: [unique, not_null]
+      - name: linkedin_slug
+        data_tests: [not_null]

@@ -5,10 +5,19 @@ profile: hyreflow
 
 model-paths: ["models"]
 macro-paths: ["macros"]
+seed-paths: ["seeds"]
 test-paths: ["tests"]
 
-# Every model is rebuilt from scratch as a table (data is small), which keeps
-# rebuilds simple and idempotent.
+# unaccent removes accents (José -> Jose) for matching people across sources.
+on-run-start:
+  - "create extension if not exists unaccent"
+
+seeds:
+  hyreflow:
+    +schema: seeds
+
+# Every model is rebuilt from scratch as a table (the data is small), which
+# keeps rebuilds simple and idempotent.
 models:
   hyreflow:
     +materialized: table

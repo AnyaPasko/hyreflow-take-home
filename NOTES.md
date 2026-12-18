@@ -32,3 +32,14 @@ added when it's found. These become the README's data-problems list and the
 - Scraped profiles have no email, and the CRM has no LinkedIn. Scraped ↔ CRM can only match on name + company.
 - CRM names are sometimes stored as `"LAST, First"` in `last_name`.
 - Phone and city use placeholders: `n/a`, `N/A`, `null`, `-`.
+
+## Found while building staging (18 Dec)
+- `workspace_plan_history.effective_from`: 20 of 83 rows are `YYYY-MM-DD HH:MM:SS` with no zone, read as UTC (DATA.md: UTC unless an offset is given).
+- Empty `byok` on 5 workspaces: all their provider calls use managed keys, so empty = not BYOK (tested).
+- Provider calls: the 2,159 duplicate lines are byte-identical copies (tested), so keeping one is safe. They are spread across all 91 daily files (1–70 per file), each copy sits right after the original in the same file, and no call appears twice across days. This looks like a logging retry, not a real second call.
+- CRM phones come in 4 formats (`+1 555 555 5555`, `1-555-555-5555`, `(555) 555-5555`, `+15555555555`) plus 5 placeholder spellings; normalised to E.164. 511 CRM contacts have no phone.
+- 61 CRM names are reversed (`YOUSEF, Ali` in `last_name`).
+- Vendor records carry 1 or 2 emails: 1,694 have one, 471 have two (a work email + a personal `gmail.example` one), 2,636 emails in total. The CRM also has 219 personal emails. Personal emails are flagged (`is_personal_email`); they still identify a person for matching.
+- 143 vendor records have no LinkedIn URL. Every scraped profile has one.
+- 382 scraped headlines have a title only (no company), e.g. `EM`, `Recruiter`.
+- Titles use abbreviations in all sources and in run filters (`AE`, `EM`, `Data Eng.`, `Sr SWE`, `Mktg Manager`), mapped in `seeds/title_aliases.csv`.

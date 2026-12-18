@@ -1,0 +1,32 @@
+version: 2
+
+# Small, hand-maintained mapping tables. Keeping them as seeds (not CASE
+# statements buried in SQL) makes every mapping visible and easy to edit.
+seeds:
+  - name: internal_workspaces
+    description: Workspaces that are not customers (demo, test, QA). Excluded from business metrics.
+    columns:
+      - name: workspace_id
+        data_tests: [unique, not_null]
+  - name: utm_source_aliases
+    description: Raw UTM source spellings (lowercased) mapped to one canonical source.
+    columns:
+      - name: raw_source
+        data_tests: [unique, not_null]
+  - name: ad_platform_sources
+    description: Ad platform names in ad_spend mapped to the same canonical source used for UTMs.
+  - name: city_aliases
+    description: City spellings (lowercased, accents removed) mapped to one canonical city.
+    columns:
+      - name: alias
+        data_tests: [unique, not_null]
+  - name: title_aliases
+    description: Job title abbreviations and variants (lowercased) mapped to one canonical title.
+    columns:
+      - name: alias
+        data_tests: [unique, not_null]
+  - name: fx_rates
+    description: USD value of one unit of each currency in ad spend.
+    columns:
+      - name: currency
+        data_tests: [unique, not_null]
