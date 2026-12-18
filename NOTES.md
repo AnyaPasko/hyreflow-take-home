@@ -43,3 +43,9 @@ added when it's found. These become the README's data-problems list and the
 - 143 vendor records have no LinkedIn URL. Every scraped profile has one.
 - 382 scraped headlines have a title only (no company), e.g. `EM`, `Recruiter`.
 - Titles use abbreviations in all sources and in run filters (`AE`, `EM`, `Data Eng.`, `Sr SWE`, `Mktg Manager`), mapped in `seeds/title_aliases.csv`.
+
+## People merge (18 Dec)
+- Name + company is unsafe unless checked against ALL sources: there are two Lukas Richters at Boldharbor (London recruiter vs Abu Dhabi AE, different LinkedIn). The first version of rule 3 merged them; the identity test caught it. Rule 3 now requires the name + company to be absent from the vendor data and the cities not to contradict.
+- Namesakes at the same company exist on purpose: e.g. two Ali Nassers at Primecrest (`ali.nasser@` in Munich, `ali.nasser2@` in London). A numbered email is a strong hint of a second person.
+- 69 people (linked by the same LinkedIn) have different companies in different sources: one source is out of date. Input for Q5 (which source to trust for company).
+- Result: 4,966 records -> 3,031 people. 1,476 people have one record; the largest has 4.

@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: people
+    description: >
+      One row per unique person across the vendor, CRM and scraped sources.
+      Built by linking records that share an email or LinkedIn profile, plus a
+      strict name + company rule for scraped profiles that have no other link.
+      See person_source_map for which records make up each person.
+    columns:
+      - name: person_id
+        data_tests: [unique, not_null]
+      - name: email
+        description: CRM email first, then the vendor work email, then the vendor personal email.
+        data_tests: [unique]
+      - name: linkedin_slug
+        data_tests: [unique]
+
+  - name: person_source_map
+    description: One row per source record and the person it belongs to.
+    data_tests:
+      - unique_combination: {arguments: {columns: [source, record_id]}}
+    columns:
+      - name: person_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('people'), field: person_id}}
+      - name: source
+        data_tests:
+          - accepted_values: {arguments: {values: [vendor, crm, scraped]}}
+      - name: match_rule
+        data_tests:
+          - accepted_values: {arguments: {values: [email, linkedin, name_company, unmatched]}}
+
+  - name: possible_matches
+    description: >
+      Pairs of people with the same name and city but no proof they are the same
+      person. Not merged; listed for human review.
