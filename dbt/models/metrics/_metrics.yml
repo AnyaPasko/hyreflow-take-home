@@ -60,3 +60,37 @@ models:
     columns:
       - name: pct_waiting_over_2_min
         description: Share of runs that waited more than 2 minutes before a worker picked them up.
+
+  - name: metric_quota_usage_monthly
+    description: >
+      Provider calls that count against our monthly quota vs the quota we bought,
+      per provider and month, plus a projected December at November's daily rate.
+    meta:
+      question: "Who is eating our provider quota, and are we going to run out?"
+      asked_by: Ops
+      grain: one row per provider x month
+      includes: >
+        Calls made with our (managed) keys that returned HTTP 200, hit or miss
+        (DATA.md). BYOK calls and 429/503 errors don't count.
+      caveats:
+        - "December is a projection: November's calls per day x 31. It assumes usage stays at November's level."
+        - "Quota is per calendar month and resets on the 1st."
+      decision: Which provider quotas to raise (or which usage to cut) before they run out.
+    columns:
+      - name: is_projection
+        description: true for the projected month (December).
+      - name: pct_of_quota_used
+        description: quota_calls / quota x 100.
+      - name: projected_run_out_date
+        description: For the projected month, the day the quota would be used up at the projected rate.
+      - name: rate_limited_calls
+        description: Calls rejected with HTTP 429 (too many requests per minute). Not quota, but a sign of hitting the provider's speed limit.
+
+  - name: metric_quota_usage_by_workspace
+    description: Quota-counting provider calls per workspace, provider and month, with each workspace's share.
+    meta:
+      question: "Who is eating our provider quota?"
+      asked_by: Ops
+      grain: one row per workspace x provider x month
+      includes: Managed-key calls with HTTP 200. Internal workspaces are included (flagged) because they use real quota.
+      decision: Which customers or internal accounts to talk to, limit, or move to BYOK.

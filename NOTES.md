@@ -65,3 +65,10 @@ added when it's found. These become the README's data-problems list and the
 - Requeued runs (361, 4.8%) wait a median ~25 min: the worker died and the run was restarted.
 - 124 runs (1.6%) never finished.
 - Phone runs: p50 46s vs 28s; processing per person 2.4s vs 1.1s. Overall processing per person rose from 1.07s (Sep) to ~1.5s (Nov) because of the phone mix.
+
+## Q2 findings (20 Dec)
+- One customer, ws_014 Northpoint Recruiting (scale), makes 33% of all quota-counting calls. Next biggest ~5% each.
+- Internal workspaces (Sales Demo, Internal QA, zz_test) use 8.9% of quota (15.6k calls), incl. 427 phone lookups on provider_e in Nov.
+- provider_e (first phone provider) went over quota on 27 Nov (4,891 / 4,600 = 106%). At November's rate, December runs out around 29 Dec. Every other provider is at 37–51%.
+- provider_c returned 7,097 HTTP 429s (rate limited) on weekdays from 10 Nov, mostly for ws_014 and ws_054. That's the per-minute speed limit, not the monthly quota (c is at 37%).
+- The cache works and ws_017's agent loop was mostly served free, so the loop isn't a quota problem.

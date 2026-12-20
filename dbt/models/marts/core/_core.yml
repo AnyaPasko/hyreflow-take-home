@@ -24,3 +24,9 @@ models:
       - name: workspace_id
         data_tests:
           - relationships: {arguments: {to: ref('dim_workspaces'), field: workspace_id}}
+
+  - name: fct_provider_calls
+    description: One row per provider call with workspace context. cost_to_us_usd is 0 for BYOK calls.
+    columns:
+      - name: call_id
+        data_tests: [unique, not_null]
