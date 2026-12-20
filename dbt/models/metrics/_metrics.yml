@@ -218,3 +218,29 @@ models:
         Which source wins for each field in the people table. Rules used: email from CRM,
         then vendor work email; phone from CRM (the only source); LinkedIn from scraped/vendor
         (same profile); title, company and city from the most recently observed source.
+
+  - name: metric_channel_performance
+    description: >
+      Signups, paying customers, revenue and ad spend per marketing channel and campaign
+      (campaign = 'all' for channel totals), June to November 2026.
+    meta:
+      question: "Which channels bring us customers who actually pay, and what does each one cost us?"
+      asked_by: Marketing
+      grain: one row per channel x campaign
+      definitions:
+        channel: >
+          First touch before signup (seeds/channel_rules.csv): UTM source if any, otherwise
+          referrer (google.com = Organic search, partner blog = Partner referral), otherwise Direct.
+        paying_customers: Signups with at least one paid invoice.
+        still_paying_customers: Signups with MRR at the end of November.
+        revenue_collected_usd: Paid subscription invoices (Jun-Nov) + credit revenue (Sep-Nov).
+        spend_usd: Ad spend Jun-Nov in USD (LinkedIn AED converted at the 3.6725 peg).
+        cost_per_paying_customer_usd: spend_usd / paying_customers (CAC).
+        revenue_per_dollar_spent: revenue_collected_usd / spend_usd. Above 1 = the channel has already paid for itself.
+      excludes: Internal/test workspaces.
+      caveats:
+        - "First-touch attribution. Last touch would credit Google much more: 15 signups that first came from LinkedIn, Meta, organic or a partner searched Google right before signing up."
+        - "Google brand_search captures people already looking for Hyreflow by name, so it is partly demand created by other channels."
+        - "Small numbers (2-17 customers per channel): treat differences as directional."
+        - "Revenue collected is to date; long-lived customers will keep paying."
+      decision: Where to move the marketing budget.

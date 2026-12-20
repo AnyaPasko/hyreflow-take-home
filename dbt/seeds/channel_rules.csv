@@ -1,0 +1,8 @@
+utm_source,referrer,channel,is_paid
+google,,Google Ads,true
+linkedin,,LinkedIn Ads,true
+meta,,Meta Ads,true
+newsletter,,Email newsletter,false
+,google.com,Organic search,false
+,partner-blog.example,Partner referral,false
+,,Direct,false

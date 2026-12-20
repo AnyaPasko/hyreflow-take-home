@@ -40,3 +40,11 @@ models:
     description: One row per workspace and month (Jun-Nov) with MRR at month end and the previous month's MRR.
     data_tests:
       - unique_combination: {arguments: {columns: [workspace_id, month]}}
+
+  - name: fct_customer_value
+    description: One row per workspace with its acquisition channel and what it has paid so far.
+    columns:
+      - name: workspace_id
+        data_tests: [unique, not_null]
+      - name: channel
+        data_tests: [not_null]

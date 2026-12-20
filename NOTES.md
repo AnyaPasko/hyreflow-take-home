@@ -106,3 +106,11 @@ added when it's found. These become the README's data-problems list and the
 - Reviewing possible_matches showed ~150 pairs with the same name, company and city (mostly the same title too) that the merge had kept apart, e.g. a CRM contact saved with a personal gmail and a vendor record with the work email.
 - Rule 4 joins two groups when they share name + company + city, exactly two groups have that combination, and nothing contradicts it (no two different LinkedIn profiles, no two different work emails at the same company domain).
 - Result: 130 groups joined; 3,031 → 2,901 people. Same-company possible matches fell from 170 to 40 (the rest are ambiguous, e.g. three Arjun Müllers at Boldharbor in Bengaluru, or show conflicting proof like emma.menon@ vs emma.menon2@). All identity tests still pass.
+
+## Q6 findings (20 Dec)
+- Channels by first touch (seeds/channel_rules.csv). 70 customer signups, $50.6k ad spend Jun–Nov.
+- LinkedIn Ads (talent_leaders_abm): 17 signups, all 17 paid, 11 still paying ($5.4k MRR). $23.3k spend → $1,370 per paying customer; revenue collected $30.6k = $1.31 per $1 spent. The only paid channel that has already paid for itself.
+- Partner referrals: 8 signups, 7 paid, 6 still paying, $20.7k collected, $0 spend. Best channel.
+- Google Ads: 15 signups, 7 paid. Generic campaign: $13.0k spend, 4 paying, $0.15 back per $1. Brand search: $5.7k, 3 paying, $0.84 per $1, but brand search mostly captures people who already know Hyreflow.
+- Meta Ads: 13 signups, only 2 paid and both have left. $8.7k spend, $4,330 per paying customer, $0.51 per $1.
+- Attribution matters: 15 signups first came from another channel and searched Google right before signing up. Last-touch would wrongly credit Google.

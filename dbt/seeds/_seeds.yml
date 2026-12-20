@@ -30,3 +30,7 @@ seeds:
     columns:
       - name: currency
         data_tests: [unique, not_null]
+  - name: channel_rules
+    description: >
+      How a signup's first touch maps to a marketing channel: by UTM source if there is
+      one, otherwise by referrer, otherwise Direct. is_paid marks channels we buy ads on.
