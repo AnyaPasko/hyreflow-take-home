@@ -30,3 +30,13 @@ models:
     columns:
       - name: call_id
         data_tests: [unique, not_null]
+
+  - name: fct_workspace_month_economics
+    description: One row per workspace and month (Sep-Nov) with revenue collected and provider cost.
+    data_tests:
+      - unique_combination: {arguments: {columns: [workspace_id, month]}}
+
+  - name: fct_mrr_monthly
+    description: One row per workspace and month (Jun-Nov) with MRR at month end and the previous month's MRR.
+    data_tests:
+      - unique_combination: {arguments: {columns: [workspace_id, month]}}

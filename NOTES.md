@@ -72,3 +72,16 @@ added when it's found. These become the README's data-problems list and the
 - provider_e (first phone provider) went over quota on 27 Nov (4,891 / 4,600 = 106%). At November's rate, December runs out around 29 Dec. Every other provider is at 37–51%.
 - provider_c returned 7,097 HTTP 429s (rate limited) on weekdays from 10 Nov, mostly for ws_014 and ws_054. That's the per-minute speed limit, not the monthly quota (c is at 37%).
 - The cache works and ws_017's agent loop was mostly served free, so the loop isn't a quota problem.
+
+## Q3 findings (20 Dec)
+- No paying customer loses money overall: Sep–Nov, paid plans brought in $37.2k against $2.8k of provider cost (~92% gross margin on provider cost alone). Only 2 paid workspace-months were slightly negative (ws_005 Truepoint, ws_047 Clearbridge, both Nov, both with no subscription revenue that month).
+- Phone is sold below cost: one phone hit costs us ~$0.41 (35% / 25% hit rates on two expensive providers), but customers pay 10 credits = $0.25 on Scale (−$0.16 per hit) and $0.40 on Growth (about −$0.02). Only Starter ($0.50) covers it. Phone is ~half of all provider cost.
+- Email on Scale is barely profitable: $0.025 price vs $0.021 cost per hit.
+- Free plans cost $90 in provider calls over 3 months (28 workspaces), small.
+- Some workspaces pay credits on a paid plan with no subscription revenue (e.g. Boldfield Staffing, Truepoint after cancelling): revenue leakage, for Q7.
+
+## Q4 findings (20 Dec)
+- Jun→Oct: MRR $2.0k → $13.9k (about 7×, ~40% a month); paying customers 7 → 39.
+- November: 16 subscriptions cancelled in 12 days (6–17 Nov), right after the 3 Nov CRM list views redesign. MRR fell 32% to $9.5k; signups halved (14 → 7). 12 of the 16 stopped using the product entirely.
+- The week of 3 Nov, CRM views fell 37% and logins 44% week on week; weekly active customers went from 63 to 40 by mid-November. The timing matches the redesign; the data shows correlation, not cause.
+- 4 of the cancelled customers kept enriching on a paid plan after cancelling (ws_005, ws_006, ws_036, ws_069): leakage for Q7.
