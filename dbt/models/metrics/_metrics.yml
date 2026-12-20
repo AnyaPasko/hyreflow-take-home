@@ -188,3 +188,33 @@ models:
         invoice_refunded: Subscription payments refunded.
       not_leakage: "Void invoices are corrected duplicates, not lost revenue."
       decision: Which billing processes to fix first (payment retries, plan downgrade on cancellation, stuck-run cleanup).
+
+  - name: metric_people_source_overlap
+    description: Unique people by the combination of sources they appear in (vendor, crm, scraped).
+    meta:
+      question: "How many unique people do we actually have?"
+      asked_by: Data
+      grain: one row per source combination
+      definitions:
+        people: Unique people after the merge (see people and person_source_map).
+      caveats:
+        - "Merging favours precision: two records are only merged on a shared email, a shared LinkedIn profile, or a strict name + company rule. Some real duplicates stay split; possible_matches lists the likely ones."
+      decision: How much each source adds, and whether a source could be dropped.
+
+  - name: metric_people_source_quality
+    description: Per source and field, how often the source has a value, how old it is, and how often it agrees with another source about the same person.
+    meta:
+      question: "Which source should we trust for what?"
+      asked_by: Data
+      grain: one row per field x source
+      definitions:
+        coverage_pct: Share of the source's records that have the field.
+        avg_age_days: Average age of the record (vendor updated_at, CRM updated_at, scraped_at) on 1 Dec 2026.
+        agreement_pct: Of records where another source also has the field for the same person, the share with the same value.
+      caveats:
+        - "Many title disagreements are synonyms (Software Developer vs Software Engineer, Recruiter vs Talent Acquisition), not real job changes."
+        - "Email and LinkedIn agree by construction where they were used to link records."
+      decision: >
+        Which source wins for each field in the people table. Rules used: email from CRM,
+        then vendor work email; phone from CRM (the only source); LinkedIn from scraped/vendor
+        (same profile); title, company and city from the most recently observed source.

@@ -94,3 +94,15 @@ added when it's found. These become the README's data-problems list and the
   - $199: 1 refunded invoice. ~$43: credits never charged on stuck runs. ~$40: credits refunded.
 - About $845 of November's $9.5k MRR (~9%) belongs to subscriptions whose latest invoice failed: MRR on paper, not cash.
 - Void invoices (3) are corrected duplicates, not leakage.
+
+## Q5 findings (20 Dec)
+- 4,966 records → 2,901 unique people after rule 4 (3,031 before). Each source adds people no other source has (vendor-only 729, scraped-only 419, CRM-only 383).
+- Coverage: vendor has email, title, company for everyone and LinkedIn for 93%; CRM is the only source with phones (59%); scraped has LinkedIn, title and city for everyone but company for only 75%.
+- Freshness: vendor data is the oldest (avg ~4 months, some from January); scraped is the freshest (October, ~1.5 months); CRM in between.
+- Agreement: cities always agree; companies agree 93–100%; titles agree only ~80%, mostly synonyms (Software Developer vs Engineer, Recruiter vs Talent Acquisition, Sales Lead vs Head of Sales), not job changes. When scraped and vendor disagree on a company, the scraped record is the newer one in ~65% of cases.
+- Trust rules used in `people`: email CRM > vendor work email; phone CRM; LinkedIn scraped/vendor; title, company, city most recent observation.
+
+## People merge: rule 4 added (20 Dec)
+- Reviewing possible_matches showed ~150 pairs with the same name, company and city (mostly the same title too) that the merge had kept apart, e.g. a CRM contact saved with a personal gmail and a vendor record with the work email.
+- Rule 4 joins two groups when they share name + company + city, exactly two groups have that combination, and nothing contradicts it (no two different LinkedIn profiles, no two different work emails at the same company domain).
+- Result: 130 groups joined; 3,031 → 2,901 people. Same-company possible matches fell from 170 to 40 (the rest are ambiguous, e.g. three Arjun Müllers at Boldharbor in Bengaluru, or show conflicting proof like emma.menon@ vs emma.menon2@). All identity tests still pass.

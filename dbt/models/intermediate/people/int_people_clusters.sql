@@ -1,33 +1,35 @@
--- Step 4: group records into people (connected components).
--- If A matches B and B matches C, then A, B and C are one person even though
--- A and C share nothing directly. Every record starts as its own group and
--- takes the smallest record_key it can reach through match edges.
+-- Step 5: final people. Joins the groups from rules 1-3 using rule 4 edges, then
+-- gives every person a stable id.
 with recursive edges as (
-    select record_key_a as from_key, record_key_b as to_key from {{ ref('int_people_match_edges') }}
+    select record_key_a as from_key, record_key_b as to_key from {{ ref('int_people_name_company_city_edges') }}
     union
-    select record_key_b, record_key_a from {{ ref('int_people_match_edges') }}
+    select record_key_b, record_key_a from {{ ref('int_people_name_company_city_edges') }}
 ),
 
-reachable (record_key, reached_key) as (
-    select record_key, record_key
-    from {{ ref('int_people_records') }}
+strong as (
+    select * from {{ ref('int_people_clusters_strong') }}
+),
+
+reachable (cluster_key, reached_key) as (
+    select distinct cluster_key, cluster_key from strong
 
     union
 
-    select reachable.record_key, edges.to_key
+    select reachable.cluster_key, edges.to_key
     from reachable
     join edges on edges.from_key = reachable.reached_key
 ),
 
-components as (
-    select record_key, min(reached_key) as cluster_key
+final_clusters as (
+    select cluster_key, min(reached_key) as person_key
     from reachable
-    group by record_key
+    group by cluster_key
 )
 
 select
-    components.record_key,
-    components.cluster_key,
+    strong.record_key,
+    final_clusters.person_key                                       as cluster_key,
     -- Stable, readable id: same data -> same person_id on every rebuild.
-    'p_' || lpad(dense_rank() over (order by components.cluster_key)::text, 5, '0') as person_id
-from components
+    'p_' || lpad(dense_rank() over (order by final_clusters.person_key)::text, 5, '0') as person_id
+from strong
+join final_clusters on final_clusters.cluster_key = strong.cluster_key

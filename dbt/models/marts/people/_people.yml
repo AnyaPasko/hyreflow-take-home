@@ -4,8 +4,9 @@ models:
   - name: people
     description: >
       One row per unique person across the vendor, CRM and scraped sources.
-      Built by linking records that share an email or LinkedIn profile, plus a
-      strict name + company rule for scraped profiles that have no other link.
+      Built by linking records that share an email or LinkedIn profile, plus two
+      strict name-based rules (name + company for scraped profiles with no other link,
+      and name + company + city when exactly two groups match and nothing contradicts it).
       See person_source_map for which records make up each person.
     columns:
       - name: person_id
@@ -30,7 +31,7 @@ models:
           - accepted_values: {arguments: {values: [vendor, crm, scraped]}}
       - name: match_rule
         data_tests:
-          - accepted_values: {arguments: {values: [email, linkedin, name_company, unmatched]}}
+          - accepted_values: {arguments: {values: [email, linkedin, name_company, name_company_city, unmatched]}}
 
   - name: possible_matches
     description: >
