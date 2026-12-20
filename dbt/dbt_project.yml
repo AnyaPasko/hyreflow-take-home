@@ -27,6 +27,11 @@ models:
       +schema: intermediate
     marts:
       +schema: marts
+    # The semantic layer: one view per business metric. Reports and agents
+    # read only from here.
+    metrics:
+      +schema: metrics
+      +materialized: view
 
 flags:
   send_anonymous_usage_stats: false

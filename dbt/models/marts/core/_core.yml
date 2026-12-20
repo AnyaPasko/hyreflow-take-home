@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: dim_workspaces
+    description: One row per workspace (customer account), with plan, BYOK and internal flags.
+    columns:
+      - name: workspace_id
+        data_tests: [unique, not_null]
+
+  - name: fct_enrich_runs
+    description: >
+      One row per enrichment run with timings, outcome and provider-call totals.
+      outcome gives every run exactly one label so no run silently drops out of a metric.
+    columns:
+      - name: run_id
+        data_tests: [unique, not_null]
+      - name: outcome
+        description: free_repeat / never_finished / cancelled / failed / succeeded.
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [free_repeat, never_finished, cancelled, failed, succeeded]}}
+      - name: time_to_result_seconds
+        description: queue_seconds + processing_seconds. Null for free repeats and runs that never finished.
+      - name: workspace_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_workspaces'), field: workspace_id}}

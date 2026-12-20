@@ -1,0 +1,62 @@
+version: 2
+
+# The metric catalogue: what each metric means, why it exists and how to read it.
+# Reports and agents should read metrics.* views, never staging or raw tables.
+
+models:
+  - name: metric_enrichment_latency_weekly
+    description: >
+      How long customers wait for enrichment results, per week. One row per week
+      and phone group ('yes', 'no', and 'all' for the overall figure).
+    meta:
+      question: "Customers say enrichment is slow. Is it?"
+      asked_by: Founder
+      grain: one row per created_week x has_phone
+      dimensions:
+        created_week: Monday of the week the run was submitted (UTC)
+        has_phone: "'yes' if the run asked for phone numbers, 'no' if not, 'all' for both"
+      includes: Customer workspaces; real runs that finished (succeeded or failed) or never finished.
+      excludes: >
+        Free repeats (served instantly from the 15-minute cache; they would make enrichment
+        look faster), cancelled runs, and internal/test workspaces.
+      caveats:
+        - "finished_at is earlier than the last provider call in ~73% of runs, so time to result means 'result shown to the user'."
+        - "Runs that never finished have no time to result; they are counted in never_finished_pct, not dropped."
+        - "Medians can't be combined across rows; use has_phone = 'all' for the overall figure."
+      decision: >
+        Where to invest to cut waiting time: worker capacity (queue), the phone
+        waterfall (processing per person), or worker reliability (requeued / never finished).
+      changelog_context:
+        - "2026-10-15: phone enrichment launched"
+    columns:
+      - name: created_week
+        data_tests: [not_null]
+      - name: has_phone
+        data_tests:
+          - accepted_values: {arguments: {values: ['yes', 'no', 'all']}}
+      - name: runs
+        description: Real runs submitted (finished + never finished).
+      - name: never_finished_pct
+        description: Share of runs stuck in 'running' (worker died, never re-queued).
+      - name: requeued_runs
+        description: Runs restarted after their worker died. Their queue time includes the crash.
+      - name: p50_time_to_result_s
+        description: Median seconds from submitted to result shown. Finished runs only.
+      - name: p95_time_to_result_s
+        description: 95th percentile of the same; the slow tail 1 in 20 runs experiences.
+      - name: p50_queue_s
+        description: Median seconds waiting for a worker (created_at -> started_at), floored at 0.
+      - name: p50_processing_s_per_person
+        description: Median of (finished_at - started_at) / persons. Compares runs of different sizes fairly.
+
+  - name: metric_enrichment_queue_by_hour
+    description: How long runs wait for a worker, by hour of day (UTC), weekdays vs weekends.
+    meta:
+      question: "Customers say enrichment is slow. Is it?"
+      asked_by: Founder
+      grain: one row per day_type x hour_utc
+      includes: Customer workspaces; real finished runs that were not requeued.
+      decision: When worker capacity runs short, and how much extra capacity is needed.
+    columns:
+      - name: pct_waiting_over_2_min
+        description: Share of runs that waited more than 2 minutes before a worker picked them up.

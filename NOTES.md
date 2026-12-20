@@ -49,3 +49,19 @@ added when it's found. These become the README's data-problems list and the
 - Namesakes at the same company exist on purpose: e.g. two Ali Nassers at Primecrest (`ali.nasser@` in Munich, `ali.nasser2@` in London). A numbered email is a strong hint of a second person.
 - 69 people (linked by the same LinkedIn) have different companies in different sources: one source is out of date. Input for Q5 (which source to trust for company).
 - Result: 4,966 records -> 3,031 people. 1,476 people have one record; the largest has 4.
+
+## Open questions answered (18 Dec)
+- Credits: 1 credit per hit on managed keys (email, linkedin, company), 10 per phone hit, 0 for misses, errors and BYOK. The ledger's charge matches the sum of call credits for 6,332 runs.
+- Charge mismatches: on 2026-11-03 only, 32 of 94 charged runs were overcharged by ~17% (105 credits in total). Looks like a billing bug that day (same day as the CRM list views release).
+- 96 stuck runs reserved credits and made calls worth 1,584 credits of hits, but were never charged or released: provider cost paid, revenue lost.
+- Refunds: 109 runs, 1,579 credits; 44 of them for ws_014. 55 are full refunds of the run's charge.
+- Free repeats: replaying the 15-minute rule (anchor = created_at of the last real run, repeats don't extend it) predicts exactly the 1,288 succeeded runs with no calls, and no free run made calls. The cache works as designed.
+- Calls inside a run are sequential: the first call starts at started_at and each starts when the previous ends. Persons can be inferred (a new person starts when the first requested field restarts at its first provider); this matches row_count for 99.7% of runs.
+- finished_at is often earlier than the last call (73% of succeeded runs, median 9s). Treat finished_at as "result shown to the user" and provider latencies as "where the time goes"; say so as a caveat.
+
+## Q1 findings (20 Dec)
+- Typical real run: 32s from submit to result (p50). p95 is ~15 min, and the tail is queue time, not processing.
+- Weekdays 07:00–10:59 UTC: ~60% of runs wait over 2 minutes for a worker (avg ~4 min). Every other hour, and weekends: ~0%. Same every week from Sep to Nov. Load at 07–10 is only ~15–25% higher than at 11–12, so it's a hard step, not gradual congestion: suggests a scheduled job or worker schedule taking capacity in that window.
+- Requeued runs (361, 4.8%) wait a median ~25 min: the worker died and the run was restarted.
+- 124 runs (1.6%) never finished.
+- Phone runs: p50 46s vs 28s; processing per person 2.4s vs 1.1s. Overall processing per person rose from 1.07s (Sep) to ~1.5s (Nov) because of the phone mix.
