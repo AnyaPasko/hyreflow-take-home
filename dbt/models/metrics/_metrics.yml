@@ -155,3 +155,36 @@ models:
       changelog_context:
         - "2026-11-03: CRM list views redesigned. 16 subscriptions were cancelled between 6 and 17 Nov."
       decision: What story to tell investors, and what to fix first to resume growth.
+
+  - name: metric_mrr_movements_monthly
+    description: Monthly MRR bridge for customer workspaces, June to November 2026.
+    meta:
+      question: "What's our MRR, how is it moving, and where are we leaking revenue?"
+      asked_by: RevOps
+      grain: one row per month
+      definitions:
+        new_mrr_usd: MRR from customers who had none the month before.
+        expansion_mrr_usd: Increase from existing customers (upgrades).
+        contraction_mrr_usd: Decrease from customers who stayed but pay less (downgrades).
+        churned_mrr_usd: MRR lost from customers who went to zero (cancellations).
+      caveats:
+        - "MRR is measured on the last day of each month from subscriptions (annual / 12)."
+        - "A subscription whose invoice failed still counts as MRR; see metric_revenue_leakage."
+      decision: Whether growth problems come from too few new customers or too many leaving.
+
+  - name: metric_revenue_leakage
+    description: >
+      One row per case of revenue we should have collected but didn't, for customer
+      workspaces, with its dollar amount and the reason.
+    meta:
+      question: "Where are we leaking revenue?"
+      asked_by: RevOps
+      grain: one row per leakage case (type x workspace x month)
+      leakage_types:
+        failed_payment_not_recovered: An invoice failed and no later payment covered it; the customer kept access.
+        paid_access_after_cancellation: The customer cancelled but stayed on a paid plan in the product and kept enriching. Valued at the monthly price they cancelled.
+        credits_never_charged_stuck_runs: Runs that found data but got stuck, so the credits were never charged (providers were still paid).
+        credits_refunded: Credits given back to customers.
+        invoice_refunded: Subscription payments refunded.
+      not_leakage: "Void invoices are corrected duplicates, not lost revenue."
+      decision: Which billing processes to fix first (payment retries, plan downgrade on cancellation, stuck-run cleanup).

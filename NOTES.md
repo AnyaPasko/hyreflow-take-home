@@ -85,3 +85,12 @@ added when it's found. These become the README's data-problems list and the
 - November: 16 subscriptions cancelled in 12 days (6–17 Nov), right after the 3 Nov CRM list views redesign. MRR fell 32% to $9.5k; signups halved (14 → 7). 12 of the 16 stopped using the product entirely.
 - The week of 3 Nov, CRM views fell 37% and logins 44% week on week; weekly active customers went from 63 to 40 by mid-November. The timing matches the redesign; the data shows correlation, not cause.
 - 4 of the cancelled customers kept enriching on a paid plan after cancelling (ws_005, ws_006, ws_036, ws_069): leakage for Q7.
+
+## Q7 findings (20 Dec)
+- MRR bridge: Jun $2.0k → Oct $13.9k, driven by new customers and, in October, $3.2k of upgrades. November: only $0.4k new, $4.8k churned (16 customers), ending $9.5k. No downgrades at all.
+- Leakage Sep–Nov ≈ $3.5k, about 9% of the $37k collected:
+  - $2,140: 10 failed invoices never recovered (6 customers). No retry ever succeeded, and the customers kept using the product (311 runs after their first failure). ws_050 failed 3 times, ws_031 and ws_013 twice.
+  - $1,096: 4 customers cancelled but stayed on a paid plan in the product and kept enriching (50 runs): the plan isn't downgraded on cancellation.
+  - $199: 1 refunded invoice. ~$43: credits never charged on stuck runs. ~$40: credits refunded.
+- About $845 of November's $9.5k MRR (~9%) belongs to subscriptions whose latest invoice failed: MRR on paper, not cash.
+- Void invoices (3) are corrected duplicates, not leakage.
