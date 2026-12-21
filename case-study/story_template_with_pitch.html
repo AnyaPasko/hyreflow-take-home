@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answers you can trust, in minutes | Anya for Hyreflow</title>
+<meta name="description" content="A case study for Hyreflow: 7 team questions answered from messy data in 4 days, and how it works.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="text/javascript">%%PLOTLY%%</script>
+<style>
+:root { --bg:#F5F0E8; --panel:#FFFDF8; --line:#E4DBCC; --text:#1F1E1D; --dim:#6B6458; --accent:#C96442;
+        --ink:#1B5E57; --good:#1B9A86; --bad:#C0392B; --key:#C96442; --serif:Fraunces, Georgia, "Times New Roman", serif; }
+* { box-sizing:border-box; }
+html, body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 Inter, system-ui, -apple-system, sans-serif; }
+a { color:var(--accent); }
+.dim { color:var(--dim); }
+h1 em, h2 em { font-style:italic; color:var(--accent); }
+
+button { font:inherit; color:inherit; }
+
+/* top bar + tabs */
+.top { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:24px; padding:14px 28px;
+       background:rgba(245,240,232,.9); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+.brand { font-family:var(--serif); font-weight:600; font-size:20px; }
+.brand span { color:var(--accent); font-style:italic; }
+.tabs { display:flex; gap:6px; margin-left:auto; }
+.tab { background:none; border:1px solid transparent; padding:8px 16px; border-radius:999px; cursor:pointer; color:var(--dim); font-weight:700; font-size:15px; }
+.tab.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+@media (max-width:640px) { .top { flex-wrap:wrap; gap:8px; padding:10px 14px; } .tabs { margin-left:0; } .tab { padding:6px 12px; font-size:14px; } }
+.view[hidden] { display:none !important; }
+
+/* slides */
+.deck { position:relative; min-height:calc(100vh - 62px); }
+.slide { display:none; min-height:calc(100vh - 140px); padding:56px 28px 40px; max-width:1080px; margin:0 auto; flex-direction:column; justify-content:center; }
+.slide.on { display:flex; animation:in .35s ease; }
+@keyframes in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+.eyebrow { color:var(--accent); font-weight:700; font-size:13px; letter-spacing:.14em; text-transform:uppercase; }
+h1 { font-family:var(--serif); font-size:58px; line-height:1.05; font-weight:400; letter-spacing:-.01em; margin:14px 0 22px; max-width:920px; }
+h2 { font-family:var(--serif); font-size:40px; line-height:1.12; font-weight:400; letter-spacing:-.01em; margin:8px 0 22px; max-width:900px; }
+@media (max-width:700px) { h1 { font-size:34px; } h2 { font-size:27px; } .slide { padding:32px 18px 90px; } }
+.lede { font-size:21px; color:var(--dim); max-width:760px; margin:0 0 10px; }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:26px 0 0; }
+.stat { background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:14px; padding:22px; box-shadow:0 1px 0 rgba(31,30,29,.04); }
+.stat b { display:block; font-family:var(--serif); font-size:52px; font-weight:600; line-height:1.05; color:var(--ink); }
+.stat span { color:var(--dim); font-size:16px; }
+@media (max-width:760px) { .stats { grid-template-columns:1fr; } .stat b { font-size:36px; } }
+.btn { display:inline-block; background:var(--accent); color:#fff; font-weight:600; padding:12px 20px; border-radius:8px; text-decoration:none; border:0; cursor:pointer; margin:26px 12px 0 0; }
+.btn.off { background:transparent; border:1px solid var(--text); color:var(--text); font-weight:600; }
+.navbar { position:sticky; bottom:0; display:flex; justify-content:center; align-items:center; gap:14px; padding:12px; background:linear-gradient(transparent, var(--bg) 40%); }
+.arrow { background:var(--panel); border:1px solid var(--line); border-radius:999px; width:44px; height:44px; cursor:pointer; font-size:20px; }
+.dots { display:flex; gap:8px; }
+.dot { width:9px; height:9px; border-radius:50%; background:var(--line); border:0; cursor:pointer; padding:0; }
+.dot.on { background:var(--accent); width:24px; border-radius:6px; }
+.hint { color:var(--dim); font-size:13px; }
+@media (max-width:640px) { .hint { display:none; } }
+
+/* offer */
+.who { display:flex; align-items:center; gap:18px; margin-bottom:6px; }
+.avatar { width:64px; height:64px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-family:var(--serif); font-style:italic; font-size:32px; }
+.offer { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:10px; }
+.box { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px; }
+.box .k { color:var(--accent); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.box p { margin:6px 0 0; }
+.box .arrowtag { float:right; font-size:14px; color:var(--good); font-weight:700; }
+.box .arrowtag.down { color:var(--accent); }
+.pill { display:inline-block; font-size:12px; font-weight:700; border:1px solid var(--line); border-radius:999px; padding:2px 10px; margin:8px 6px 0 0; color:var(--dim); }
+@media (max-width:760px) { .offer { grid-template-columns:1fr; } }
+
+/* vision */
+.quote { font-family:var(--serif); font-size:50px; line-height:1.12; font-weight:400; max-width:920px; }
+.quote em { font-style:italic; color:var(--accent); }
+@media (max-width:700px) { .quote { font-size:30px; } }
+
+/* problem */
+.probs { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:6px 0 22px; }
+.prob { border-top:3px solid var(--bad); padding-top:12px; }
+.prob b { display:block; font-family:var(--serif); font-size:50px; font-weight:600; line-height:1.05; }
+.prob span { color:var(--dim); }
+@media (max-width:760px) { .probs { grid-template-columns:1fr; } }
+.so { font-size:22px; }
+
+/* flow */
+.flow { display:flex; flex-wrap:wrap; align-items:stretch; gap:10px; margin:6px 0 0; }
+.chip { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; flex:1 1 150px; }
+.chip b { display:block; font-size:17px; }
+.chip span { color:var(--dim); font-size:14px; }
+.chip.last { border-color:var(--accent); background:#FBEDE6; }
+.flow .to { align-self:center; color:var(--accent); font-weight:700; }
+@media (max-width:760px) { .flow .to { transform:rotate(90deg); margin:0 auto; } .chip { flex-basis:100%; } }
+
+/* grid of 7 */
+.minis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.mini { text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; cursor:pointer; }
+.mini:hover, .fcard:hover { border-color:var(--accent); }
+.mini b { display:block; font-family:var(--serif); font-size:34px; font-weight:600; color:var(--ink); line-height:1.1; }
+.mini span { color:var(--dim); font-size:14px; }
+@media (max-width:900px) { .minis { grid-template-columns:1fr 1fr; } }
+
+/* actions */
+.acts { list-style:none; padding:0; margin:0; counter-reset:a; }
+.acts li { counter-increment:a; display:grid; grid-template-columns:44px 190px 1fr; gap:6px 16px; align-items:baseline; padding:13px 0; border-bottom:1px solid var(--line); }
+.acts li::before { content:counter(a); color:var(--accent); font-family:var(--serif); font-style:italic; font-size:22px; }
+.acts b { font-family:var(--serif); font-size:24px; font-weight:600; color:var(--ink); }
+.acts span { font-weight:600; }
+.acts em { grid-column:3; font-style:normal; color:var(--dim); font-size:15px; }
+@media (max-width:700px) { .acts li { grid-template-columns:30px 1fr; } .acts span, .acts em { grid-column:2; } }
+
+/* 30-60-90 */
+.plan { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.plan .box h3 { margin:4px 0 8px; font-family:var(--serif); font-size:26px; font-weight:400; }
+.plan ul { margin:0; padding-left:18px; color:var(--dim); }
+.plan li { margin:4px 0; }
+@media (max-width:760px) { .plan { grid-template-columns:1fr; } }
+
+/* findings tab */
+.page { max-width:1080px; margin:0 auto; padding:44px 28px 80px; }
+@media (max-width:640px) { .page { padding:28px 16px 60px; } }
+.fcards { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; margin:8px 0 30px; }
+.fcard { text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; cursor:pointer; display:flex; flex-direction:column; gap:6px; }
+.fcard.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); background:#FFF8F3; }
+.fcard .q { font-size:13px; color:var(--dim); }
+.fcard b { font-family:var(--serif); font-size:44px; font-weight:600; color:var(--ink); line-height:1; }
+.fcard span:last-child { font-size:15px; }
+.fpanel { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:28px; scroll-margin-top:80px; }
+.num { color:var(--accent); font-weight:700; font-size:13px; letter-spacing:.12em; }
+.bigline { font-size:22px; margin:-6px 0 16px; }
+.bigline b { font-family:var(--serif); color:var(--ink); font-weight:600; font-size:28px; }
+.do { border-left:3px solid var(--good); padding:4px 0 4px 14px; margin:0 0 18px; }
+.do span { display:block; color:var(--good); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+details { border-top:1px solid var(--line); padding:12px 0; color:var(--dim); font-size:16px; }
+summary { cursor:pointer; color:var(--text); font-weight:700; }
+summary .dim { font-weight:400; font-size:14px; margin-left:6px; }
+.table-wrap { overflow-x:auto; margin:8px 0 16px; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th, td { border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top; }
+th { color:var(--dim); font-weight:700; }
+h4 { margin:18px 0 6px; }
+
+/* how it works */
+.pipe { width:100%; height:auto; display:block; margin:10px 0 0; }
+.node { cursor:pointer; }
+.node rect { fill:var(--panel); stroke:var(--line); stroke-width:1.5; transition:stroke .2s; }
+.node:hover rect, .node.on rect { stroke:var(--accent); stroke-width:2.5; }
+.node .t { fill:var(--text); font-weight:700; font-size:17px; }
+.node .s { fill:var(--dim); font-size:13px; }
+.node .n { fill:var(--ink); font-family:Fraunces, Georgia, serif; font-weight:600; font-size:26px; }
+.gate rect { fill:#FBEDE6; stroke:var(--accent); }
+.wire { stroke:var(--line); stroke-width:2; fill:none; }
+.packet { fill:var(--accent); }
+.packet.k { fill:var(--ink); }
+.hpanel { display:none; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:26px; margin-top:20px; animation:in .3s ease; }
+.hpanel.on { display:block; }
+.hpanel h3 { margin:0 0 4px; font-family:var(--serif); font-size:28px; font-weight:400; }
+.hpanel > p { color:var(--dim); margin:0 0 18px; }
+.ba { display:grid; grid-template-columns:1fr 40px 1fr; gap:10px 8px; align-items:center; max-width:760px; }
+.ba .from { background:#FBEDE6; border:1px solid #EBC3B2; border-radius:8px; padding:8px 12px; font-family:ui-monospace, Menlo, monospace; font-size:14px; }
+.ba .arr { text-align:center; color:var(--accent); font-weight:700; }
+.ba .toc { background:#E3F2EE; border:1px solid #A9D5CB; border-radius:8px; padding:8px 12px; font-family:ui-monospace, Menlo, monospace; font-size:14px; }
+.persons { display:flex; flex-wrap:wrap; gap:26px; align-items:center; }
+.rec { border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14px; min-width:190px; background:var(--bg); }
+.rec i { font-style:normal; font-size:11px; font-weight:700; letter-spacing:.1em; color:var(--accent); display:block; }
+.rec.crm i { color:var(--good); } .rec.scr i { color:var(--ink); }
+.recs { display:flex; flex-direction:column; gap:8px; }
+.merge { font-size:34px; color:var(--accent); font-weight:700; }
+.person { border:2px solid var(--accent); background:#FBEDE6; border-radius:14px; padding:14px 16px; font-size:15px; }
+.person b { font-family:var(--serif); font-size:22px; font-weight:600; }
+.apart { margin-top:22px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+.apart .x { color:var(--bad); font-weight:700; font-size:24px; }
+.checks { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:10px; }
+.check { border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:15px; }
+.check { background:var(--panel); }
+.check::before { content:"✓ "; color:var(--good); font-weight:700; }
+.outs { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.tag { font-size:11px; font-weight:700; letter-spacing:.1em; border-radius:999px; padding:2px 8px; margin-left:8px; vertical-align:middle; }
+.tag.live { background:#E3F2EE; color:var(--good); } .tag.next { background:#FBEDE6; color:var(--accent); }
+@media (max-width:700px) { .outs { grid-template-columns:1fr; } .ba { grid-template-columns:1fr; } .ba .arr { transform:rotate(90deg); } }
+.legend { color:var(--dim); font-size:14px; margin-top:8px; }
+.steps { display:none; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.steps button { background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; }
+.steps button.on { border-color:var(--accent); }
+@media (max-width:700px) { .steps { display:flex; } }
+footer { color:var(--dim); font-size:14px; text-align:center; padding:30px 20px; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">Anya <span>for</span> Hyreflow</div>
+  <nav class="tabs">
+    <button class="tab on" data-view="pitch">Pitch</button>
+    <button class="tab" data-view="findings">Findings</button>
+    <button class="tab" data-view="how">How it works</button>
+  </nav>
+</div>
+
+<!-- ============================== PITCH ============================== -->
+<main class="view" id="pitch">
+<div class="deck">
+
+<section class="slide on">
+  <div class="eyebrow">4 days with your data</div>
+  <h1>Three things Hyreflow can act on <em>this week</em>.</h1>
+  <div class="stats">
+    <div class="stat"><b>%%LEAK%%</b><span>of revenue slipped through billing gaps in 3 months</span></div>
+    <div class="stat"><b>%%PHONE_LOSS%%</b><span>lost on every phone number sold on the Scale plan</span></div>
+    <div class="stat"><b>%%TOP_SHARE%%</b><span>provider lookups come from a single customer</span></div>
+  </div>
+  <div><button class="btn" data-goview="findings">See all 7 findings</button><button class="btn off" data-next>Who found them</button></div>
+</section>
+
+<section class="slide">
+  <div class="who"><div class="avatar">A</div><div><div class="eyebrow">Anya · analytics engineer</div><div class="dim">3+ years building data platforms · Thema-AI, Simple Pharma, Mushroom</div></div></div>
+  <h2>Answers you can trust, <em>in minutes</em>, for people and agents.</h2>
+  <div class="offer">
+    <div class="box"><span class="arrowtag">↑</span><div class="k">What you get</div><p>Any question your team or your agents ask, answered with numbers you'd bet on.</p></div>
+    <div class="box"><span class="arrowtag">↑</span><div class="k">Why believe it</div><p>This case study: 7 questions, 4 days. At Thema-AI, merged 6 data vendors into one model.</p></div>
+    <div class="box"><span class="arrowtag down">↓</span><div class="k">Time and effort</div><p>First answers in week one. Ask in plain English, or through Claude.</p></div>
+    <div class="box"><span class="arrowtag down">↓</span><div class="k">What you give up</div><p>Nothing to replace. Every number traceable. Your data stays yours, and you stay in control of the whole data flow.</p><span class="pill">AI sovereignty</span><span class="pill">Data governance</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">The vision</div>
+  <div class="quote">Anyone at Hyreflow, <em>person or agent</em>, asks a question and gets a trusted answer in minutes.</div>
+  <p class="lede" style="margin-top:22px">Today an answer means pulling files, cleaning them by hand and hoping two people get the same number.</p>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">The problem</div>
+  <h2>How does a 6-person team build a data platform it can trust?</h2>
+  <div class="probs">
+    <div class="prob"><b>16</b><span>data sources: product, billing, marketing, providers, 3 people lists</span></div>
+    <div class="prob"><b>21</b><span>data problems, from duplicate logs to prices in two currencies</span></div>
+    <div class="prob"><b>Up to 4</b><span>records for the same person, across sources</span></div>
+  </div>
+  <p class="so">So answers take days, and two people get two different numbers.</p>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">The solution</div>
+  <h2>Clean once. Define once. <em>Check every time.</em></h2>
+  <div class="flow">
+    <div class="chip"><b>Raw files</b><span>Loaded exactly as received</span></div><div class="to">→</div>
+    <div class="chip"><b>Cleaned in code</b><span>Every fix written down, rerun on each build</span></div><div class="to">→</div>
+    <div class="chip"><b>One definition</b><span>Each metric defined once, used everywhere</span></div><div class="to">→</div>
+    <div class="chip"><b>Checked</b><span>If a number doesn't add up, nothing ships</span></div><div class="to">→</div>
+    <div class="chip last"><b>Answers</b><span>For people today. For agents next.</span></div>
+  </div>
+  <div><button class="btn" data-goview="how">See how it works</button></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">Case in point</div>
+  <h2>7 questions from your team. 7 answers.</h2>
+  <div class="minis">%%GRID%%</div>
+  <p class="dim" style="font-size:15px;margin-top:14px">Tap a question for the chart and the details.</p>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">What to do on Monday</div>
+  <h2>Ranked by money at stake.</h2>
+  <ol class="acts">%%ACTIONS%%</ol>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">If I join</div>
+  <h2>First 90 days.</h2>
+  <div class="plan">
+    <div class="box"><div class="k">Days 1 to 30</div><h3>Trusted numbers</h3><ul><li>List the questions each team asks</li><li>One definition for the top 10 metrics</li><li>Checks on every data load</li></ul></div>
+    <div class="box"><div class="k">Days 31 to 60</div><h3>Ask in plain English</h3><ul><li>Connect the metrics to Claude through Hyreflow's MCP server</li><li>Test the answers against known ones</li></ul></div>
+    <div class="box"><div class="k">Days 61 to 90</div><h3>Safe by design</h3><ul><li>Access rules for personal data</li><li>Data stays on your servers, with any AI model</li><li>Everyone answers their own questions</li></ul></div>
+  </div>
+  <div><a class="btn" href="https://github.com/Anya9889/hyreflow-take-home">See the code</a><a class="btn off" href="https://anya9889.github.io/hyreflow-take-home/">Full report</a></div>
+</section>
+
+</div>
+<div class="navbar">
+  <button class="arrow" id="prev" aria-label="Previous slide">‹</button>
+  <div class="dots" id="dots"></div>
+  <button class="arrow" id="next" aria-label="Next slide">›</button>
+  <span class="hint">← → keys</span>
+</div>
+</main>
+
+<!-- ============================ FINDINGS ============================= -->
+<main class="view" id="findings" hidden>
+<div class="page">
+  <div class="eyebrow">Findings</div>
+  <h2>7 questions from your team. Tap one.</h2>
+  <div class="fcards">%%CARDS%%</div>
+  %%PANELS%%
+</div>
+</main>
+
+<!-- =========================== HOW IT WORKS =========================== -->
+<main class="view" id="how" hidden>
+<div class="page">
+  <div class="eyebrow">How it works</div>
+  <h2>From messy files to answers. Tap a step.</h2>
+
+  <svg class="pipe" viewBox="0 0 1060 300" role="img" aria-label="Pipeline: raw files, clean, match people, define metrics, checks, answers">
+    <path id="w" class="wire" d="M150 150 H900"/>
+    <path id="w2" class="wire" d="M900 150 C940 150 940 70 960 70"/>
+    <path id="w3" class="wire" d="M900 150 C940 150 940 230 960 230"/>
+    <circle class="packet" r="6"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#w"/></animateMotion></circle>
+    <circle class="packet" r="6"><animateMotion dur="4s" begin="1.3s" repeatCount="indefinite"><mpath href="#w"/></animateMotion></circle>
+    <circle class="packet k" r="6"><animateMotion dur="4s" begin="2.6s" repeatCount="indefinite"><mpath href="#w"/></animateMotion></circle>
+
+    <g class="node on" data-step="raw" transform="translate(10,95)"><rect width="140" height="110" rx="14"/>
+      <text class="n" x="18" y="40">16</text><text class="t" x="18" y="68">Raw files</text><text class="s" x="18" y="90">as received</text></g>
+    <g class="node" data-step="clean" transform="translate(185,95)"><rect width="140" height="110" rx="14"/>
+      <text class="n" x="18" y="40">21</text><text class="t" x="18" y="68">Clean</text><text class="s" x="18" y="90">problems fixed</text></g>
+    <g class="node" data-step="people" transform="translate(360,95)"><rect width="140" height="110" rx="14"/>
+      <text class="n" x="18" y="40">%%PEOPLE%%</text><text class="t" x="18" y="68">Match people</text><text class="s" x="18" y="90">from %%RECORDS%%</text></g>
+    <g class="node" data-step="metrics" transform="translate(535,95)"><rect width="140" height="110" rx="14"/>
+      <text class="n" x="18" y="40">12</text><text class="t" x="18" y="68">Define</text><text class="s" x="18" y="90">metrics, once</text></g>
+    <g class="node gate" data-step="checks" transform="translate(710,95)"><rect width="150" height="110" rx="14"/>
+      <text class="n" x="18" y="40">170</text><text class="t" x="18" y="68">Check</text><text class="s" x="18" y="90">or nothing ships</text></g>
+    <g class="node" data-step="answers" transform="translate(960,20)"><rect width="95" height="100" rx="14"/>
+      <text class="t" x="14" y="45">People</text><text class="s" x="14" y="70">reports</text></g>
+    <g class="node" data-step="answers" transform="translate(960,180)"><rect width="95" height="100" rx="14"/>
+      <text class="t" x="14" y="45">Agents</text><text class="s" x="14" y="70">via MCP</text></g>
+  </svg>
+  <div class="steps"><button data-step="raw" class="on">1 Raw</button><button data-step="clean">2 Clean</button><button data-step="people">3 People</button><button data-step="metrics">4 Define</button><button data-step="checks">5 Check</button><button data-step="answers">6 Answers</button></div>
+  <div class="legend">Each dot is data moving through. One command, <code>make rebuild</code>, runs every step from scratch.</div>
+
+  <div class="hpanel on" id="step-raw">
+    <h3>1. Raw files, untouched</h3>
+    <p>Everything is loaded exactly as received, so any fix can be traced back.</p>
+    <div class="flow">
+      <div class="chip"><b>Product</b><span>workspaces, users, runs, events</span></div>
+      <div class="chip"><b>Providers</b><span>91 daily call logs</span></div>
+      <div class="chip"><b>Money</b><span>plans, subscriptions, invoices, credits</span></div>
+      <div class="chip"><b>Marketing</b><span>ad spend, signup sources</span></div>
+      <div class="chip"><b>People</b><span>vendor, CRM, scraped profiles</span></div>
+    </div>
+  </div>
+
+  <div class="hpanel" id="step-clean">
+    <h3>2. Clean, in code</h3>
+    <p>Each fix is written once and rerun on every build. A few real examples:</p>
+    <div class="ba">
+      <div class="from">PROVIDER_C</div><div class="arr">→</div><div class="toc">provider_c</div>
+      <div class="from">Running · in_progress · RUNNING …</div><div class="arr">→</div><div class="toc">running</div>
+      <div class="from">AED 58,199</div><div class="arr">→</div><div class="toc">$15,847</div>
+      <div class="from">YOUSEF, Ali</div><div class="arr">→</div><div class="toc">Ali Yousef</div>
+      <div class="from">(555) 555-5555</div><div class="arr">→</div><div class="toc">+15555555555</div>
+      <div class="from">2 identical log lines</div><div class="arr">→</div><div class="toc">1 call</div>
+    </div>
+  </div>
+
+  <div class="hpanel" id="step-people">
+    <h3>3. Match people across sources</h3>
+    <p>Records join only on solid proof: the same email, the same LinkedIn, or a name with nothing contradicting it.</p>
+    <div class="persons">
+      <div class="recs">
+        <div class="rec"><i>VENDOR</i>Priya S. · Talent Lead<br><span class="dim">priya@acme.example</span></div>
+        <div class="rec crm"><i>CRM</i>Priya Shah · +44 …<br><span class="dim">priya@acme.example</span></div>
+        <div class="rec scr"><i>SCRAPED</i>Priya Shah · London<br><span class="dim">linkedin/in/priyashah</span></div>
+      </div>
+      <div class="merge">→</div>
+      <div class="person"><b>1 person</b><br>name, email, phone, LinkedIn,<br>latest title and city</div>
+    </div>
+    <div class="apart">
+      <div class="rec"><i>LUKAS RICHTER</i>Boldharbor · London<br><span class="dim">Recruiter</span></div>
+      <div class="x">≠</div>
+      <div class="rec"><i>LUKAS RICHTER</i>Boldharbor · Abu Dhabi<br><span class="dim">Account executive</span></div>
+      <div class="dim" style="max-width:280px;font-size:15px">Same name, same company, different LinkedIn and city. Kept apart: a wrong merge is worse than a missed one.</div>
+    </div>
+    <p class="legend">Illustrative record (Priya) showing the pattern; the Lukas Richter pair is real and was caught by a check.</p>
+  </div>
+
+  <div class="hpanel" id="step-metrics">
+    <h3>4. Define each metric once</h3>
+    <p>Every metric says what counts, what doesn't, and which decision it serves. Everyone, and every agent, uses the same one.</p>
+    <div class="checks" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
+      <div class="box"><div class="k">Monthly recurring revenue</div><p>Subscriptions active on the last day of the month. Yearly plans count as 1/12.</p></div>
+      <div class="box"><div class="k">Time to result</div><p>From submit to result shown. Free cache repeats left out; stuck runs counted, not hidden.</p></div>
+      <div class="box"><div class="k">Cost per channel</div><p>Ad spend in dollars divided by customers who paid at least once, by first source.</p></div>
+    </div>
+  </div>
+
+  <div class="hpanel" id="step-checks">
+    <h3>5. Check everything, every time</h3>
+    <p>170 automatic checks run on each build. If one fails, the build stops and no number goes out.</p>
+    <div class="checks">
+      <div class="check">Revenue bridge adds up month to month</div>
+      <div class="check">Every provider call kept once, none lost</div>
+      <div class="check">Quota numbers match the call logs</div>
+      <div class="check">Ad spend matches across channels</div>
+      <div class="check">No person has two LinkedIn profiles</div>
+      <div class="check">Every source record maps to one person</div>
+    </div>
+  </div>
+
+  <div class="hpanel" id="step-answers">
+    <h3>6. Answers, for people and agents</h3>
+    <p>The same definitions feed both.</p>
+    <div class="outs">
+      <div class="box"><div class="k">People <span class="tag live">LIVE</span></div><p>This page and the full report, rebuilt by one command.</p></div>
+      <div class="box"><div class="k">Agents <span class="tag next">NEXT</span></div><p>Claude asks the metric layer through Hyreflow's MCP server, instead of guessing at raw tables.</p></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>Built by Anya from Hyreflow's sample data, 18 to 21 December 2026 · <a href="https://github.com/Anya9889/hyreflow-take-home">Code</a></footer>
+
+<script>
+(() => {
+  const resizeIn = el => el && el.querySelectorAll('.js-plotly-plot').forEach(p => window.Plotly && Plotly.Plots.resize(p));
+  const views = document.querySelectorAll('.view'), tabs = document.querySelectorAll('.tab');
+  function show(v) {
+    views.forEach(x => x.hidden = x.id !== v);
+    tabs.forEach(t => t.classList.toggle('on', t.dataset.view === v));
+    window.scrollTo(0, 0);
+    resizeIn(document.getElementById(v));
+  }
+  tabs.forEach(t => t.onclick = () => show(t.dataset.view));
+  document.querySelectorAll('[data-goview]').forEach(b => b.onclick = () => show(b.dataset.goview));
+
+  // slides
+  const slides = [...document.querySelectorAll('.slide')], dots = document.getElementById('dots');
+  let i = 0;
+  slides.forEach((_, k) => { const d = document.createElement('button'); d.className = 'dot'; d.setAttribute('aria-label', 'Slide ' + (k + 1)); d.onclick = () => go(k); dots.appendChild(d); });
+  function go(k) { i = Math.max(0, Math.min(slides.length - 1, k)); slides.forEach((s, n) => s.classList.toggle('on', n === i)); [...dots.children].forEach((d, n) => d.classList.toggle('on', n === i)); }
+  go(0);
+  document.getElementById('prev').onclick = () => go(i - 1);
+  document.getElementById('next').onclick = () => go(i + 1);
+  document.querySelectorAll('[data-next]').forEach(b => b.onclick = () => go(i + 1));
+  document.addEventListener('keydown', e => {
+    if (document.getElementById('pitch').hidden) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(i + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(i - 1);
+  });
+
+  // findings
+  function openFinding(id) {
+    document.querySelectorAll('.fpanel').forEach(p => p.hidden = p.id !== 'panel-' + id);
+    document.querySelectorAll('.fcard').forEach(c => c.classList.toggle('on', c.dataset.f === id));
+    const p = document.getElementById('panel-' + id);
+    resizeIn(p);
+    p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  document.querySelectorAll('.fcard').forEach(c => c.onclick = () => openFinding(c.dataset.f));
+  document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => { show('findings'); openFinding(b.dataset.goto); });
+
+  // how it works
+  document.querySelectorAll('.node, .steps button').forEach(n => n.onclick = () => {
+    document.querySelectorAll('.node, .steps button').forEach(m => m.classList.toggle('on', m.dataset.step === n.dataset.step));
+    document.querySelectorAll('.hpanel').forEach(p => p.classList.toggle('on', p.id === 'step-' + n.dataset.step));
+  });
+})();
+</script>
+</body>
+</html>
