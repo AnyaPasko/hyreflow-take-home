@@ -188,7 +188,7 @@ def q2(conn):
 def q3(conn):
     unit = q(conn, "select field, plan, hits, cost_per_hit_usd, price_per_hit_usd, margin_per_hit_usd from metrics.metric_unit_economics_by_field where plan in ('starter','growth','scale') order by field, plan")
     totals = q(conn, """select coalesce(plan_in_month, 'unknown') plan, round(sum(revenue_usd)) revenue, round(sum(provider_cost_usd)) provider_cost,
-                               round(sum(gross_margin_usd)) gross_margin, count(*) filter (where is_loss_making) loss_making_months
+                               round(sum(gross_margin_usd)) gross_margin, count(*) filter (where is_loss_making) || ' of ' || count(*) loss_making_cases
                         from metrics.metric_customer_margin_monthly group by 1 order by 2 desc""")
     paid = totals[totals.plan.isin(["starter", "growth", "scale"])]
     revenue, cost = paid.revenue.sum(), paid.provider_cost.sum()
@@ -225,7 +225,7 @@ def q3(conn):
         ],
         "todo": "Reprice phone so every plan covers its cost (e.g. 20 credits per number, or charge per lookup rather than per number found).",
         "charts": [chart(fig), table(totals.rename(columns={"plan": "Plan (in month)", "revenue": "Revenue $", "provider_cost": "Provider cost $",
-                                                            "gross_margin": "Gross margin $", "loss_making_months": "Loss-making customer-months"}))],
+                                                            "gross_margin": "Gross margin $", "loss_making_cases": "Cases where Hyreflow lost money (one case = one customer in one month)"}))],
         "how": "metric_customer_margin_monthly, metric_unit_economics_by_field. Revenue = paid subscription invoices (annual spread over 12 months) + credits charged − refunded, "
                "priced at the plan at the time. Cost = provider cost of managed-key calls. Provider cost only: no salaries or hosting.",
     }

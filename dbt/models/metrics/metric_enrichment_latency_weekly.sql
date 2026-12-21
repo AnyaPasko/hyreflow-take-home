@@ -2,11 +2,20 @@
 -- One row per week x phone group ('yes', 'no', 'all'). Customer workspaces only.
 -- Real runs only: free repeats (instant, from cache) and cancelled runs are excluded;
 -- runs that never finished are kept and counted, not silently dropped.
-with runs as (
-    select *
+-- Only complete weeks: the data ends on Monday 30 Nov, so that last one-day "week"
+-- would show a median from a handful of runs. The first week (from Tue 1 Sep) has 6 days and is kept.
+with data_end as (
+    select max(created_at at time zone 'UTC')::date as last_day
     from {{ ref('fct_enrich_runs') }}
-    where not is_internal
-      and outcome in ('succeeded', 'failed', 'never_finished')
+),
+
+runs as (
+    select runs.*
+    from {{ ref('fct_enrich_runs') }} as runs
+    cross join data_end
+    where not runs.is_internal
+      and runs.outcome in ('succeeded', 'failed', 'never_finished')
+      and runs.created_week + 6 <= data_end.last_day
 ),
 
 grouped as (

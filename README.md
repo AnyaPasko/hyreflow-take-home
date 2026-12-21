@@ -2,7 +2,9 @@
 
 A Postgres analytics database built from `raw/`, a merged people table, and answers to the seven team questions.
 
-**Report:** https://anya9889.github.io/hyreflow-take-home/ (one page: answers, interactive charts, data quality)
+**Start here:** https://anyapasko.github.io/hyreflow-take-home/case-study.html: what to do, the 7 findings and how the data is built.
+
+**Full report:** https://anyapasko.github.io/hyreflow-take-home/ (every answer with charts, plus the data-quality table).
 
 ## Rebuild
 
@@ -12,13 +14,13 @@ Needs Docker (with Compose) and `make`.
 make rebuild
 ```
 
-This starts Postgres 16, loads every file in `raw/` unchanged, runs dbt (all models and tests) and writes the report to `docs/index.html`. It drops and rebuilds everything from scratch each time, so running it twice gives the same result.
+This starts Postgres 16, loads every file in `raw/` unchanged, runs dbt (all models and tests) and writes the report (`docs/index.html`) and the case study (`docs/case-study.html`). It drops and rebuilds everything from scratch each time, so running it twice gives the same result.
 
 | Command | What it does |
 |---|---|
 | `make rebuild` | Everything: database, load, dbt build + tests, report |
 | `make transform` | dbt only (models and tests) |
-| `make report` | Rebuild `docs/index.html` from the metric views |
+| `make report` | Rebuild the report and the case study from the metric views |
 | `make psql` | Open a SQL prompt on the database |
 | `make down` | Stop and delete the database |
 
@@ -102,7 +104,7 @@ Result: **4,966 records → 2,901 people.** 156 same-name pairs remain in `possi
 
 ## Answers
 
-Full answers with charts are in the [report](https://anya9889.github.io/hyreflow-take-home/). In short:
+Full answers with charts are in the [report](https://anyapasko.github.io/hyreflow-take-home/). In short:
 
 | # | Question | Answer | Metric views |
 |---|---|---|---|
@@ -142,6 +144,7 @@ dbt/models/metrics/       metric views + _metrics.yml catalogue
 dbt/seeds/                mappings (internal workspaces, aliases, FX, channel rules)
 dbt/tests/                custom logic tests
 report/build_report.py    builds docs/index.html from the metric views
+case-study/build_story.py builds the case study (docs/case-study.html) from the same views
 INTENT.md                 goals, scope and success criteria
 NOTES.md                  running log of data findings
 ```

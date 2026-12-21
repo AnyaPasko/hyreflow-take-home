@@ -60,6 +60,7 @@ def headlines(conn) -> dict:
     h["morning_pct"] = one(conn, "select round(avg(pct_waiting_over_2_min)) from metrics.metric_enrichment_queue_by_hour where day_type='weekday' and hour_utc between 7 and 10")[0]
     h["top_name"], h["top_pct"] = one(conn, """select workspace_name, round(100.0 * sum(quota_calls) / sum(sum(quota_calls)) over ())
                                                from metrics.metric_quota_usage_by_workspace group by 1 order by 2 desc limit 1""")
+    h["e_runout"] = one(conn, "select projected_run_out_date from metrics.metric_quota_usage_monthly where provider='provider_e' and is_projection")[0]
     h["e_pct"] = one(conn, "select round(pct_of_quota_used) from metrics.metric_quota_usage_monthly where provider='provider_e' and month='2026-11-01'")[0]
     h["phone_cost"], h["phone_price"] = one(conn, "select cost_per_hit_usd, price_per_hit_usd from metrics.metric_unit_economics_by_field where field='phone' and plan='scale'")
     h["phone_loss"] = float(h["phone_price"]) - float(h["phone_cost"])
@@ -70,6 +71,7 @@ def headlines(conn) -> dict:
     h["nov_mrr"], h["oct_mrr"] = float(nov), float(octo)
     h["churned_mrr"] = -float(one(conn, "select churned_mrr_usd from metrics.metric_mrr_movements_monthly where month='2026-11-01'")[0])
     h["people"] = one(conn, "select sum(people) from metrics.metric_people_source_overlap")[0]
+    h["possible"] = one(conn, "select count(*) from marts.possible_matches")[0]
     h["records"] = one(conn, "select count(*) from marts.person_source_map")[0]
     h["li_back"] = one(conn, "select revenue_per_dollar_spent from metrics.metric_channel_performance where channel='LinkedIn Ads' and campaign='all'")[0]
     h["weak_spend"] = one(conn, """select sum(spend_usd) from metrics.metric_channel_performance
@@ -155,7 +157,7 @@ def findings(h, answers) -> list[dict]:
         {"id": "q1", "big": f"{h['morning_pct']:.0f}%", "line": "of lookups on weekday mornings wait more than 2 minutes to start. At other times almost none wait.",
          "do": "Find out what is using the workers between 07:00 and 11:00 UTC on weekdays, or add workers then."},
         {"id": "q5", "big": f"{h['people']:,}", "line": f"people in {h['records']:,} records from the three sources.",
-         "do": "Use the merged list as the single list of people. Take each field from the source that is best for it."},
+         "do": f"Switch to the merged people table instead of the three separate sources. Refresh the vendor data, which is the oldest, and review the {h['possible']:,} possible duplicates."},
     ], by
 
 
@@ -185,16 +187,39 @@ def finding_panels(fs, by) -> str:
     return "".join(out)
 
 
-def actions(h) -> str:
-    rows = [
-        (m(h["churned_mrr"]) + "/mo", "Win back customers who left after the CRM redesign", f"{h['cancelled']} cancellations in 12 days"),
-        (m(h["failed"]), "Retry failed payments", "10 invoices never recovered"),
-        (m(h["weak_spend"]), "Move ad spend to LinkedIn and partners", "Meta and generic Google don't pay back"),
-        (m(h["cancelled_paid"]), "Downgrade accounts when they cancel", "4 kept a paid plan and kept using it"),
-        (f"${abs(h['phone_loss']):.2f}/number", "Reprice phone on Scale", "Sold below what it costs us"),
-        ("Late Dec", "Raise the phone quota", "Phone lookups stop when it runs out"),
+def todo(h) -> str:
+    groups = [
+        ("Stop losing money", [
+            ("q4", m(h["churned_mrr"]), "MRR lost each month", "Win back the customers who left after the CRM redesign",
+             f"{h['cancelled']} cancelled between 6 and 17 November, right after the 3 November redesign"),
+            ("q7", m(h["failed"]), "not collected, Sep to Nov", "Retry failed payments automatically",
+             "10 invoices failed and were never retried; those customers kept using the product"),
+            ("q7", m(h["cancelled_paid"]), "not collected, Sep to Nov", "Move accounts to the free plan when they cancel",
+             "4 customers kept their paid plan after cancelling and kept running lookups"),
+            ("q3", f"−${abs(h['phone_loss']):.2f}", "lost on every phone number", "Reprice phone lookups on Scale",
+             f"Each number found costs ${float(h['phone_cost']):.2f}; Scale customers pay ${float(h['phone_price']):.2f}"),
+        ]),
+        ("Spend better", [
+            ("q6", m(h["weak_spend"]), "ad spend, Jun to Nov", "Move ad spend from Meta and generic Google to LinkedIn and partners",
+             f"LinkedIn ads returned ${float(h['li_back']):.2f} per $1; generic Google $0.15; partner referrals cost nothing"),
+        ]),
+        ("Keep the product working", [
+            ("q2", f"{h['e_runout']:%d %b}", "phone quota runs out again", "Raise the phone provider's quota, or send more lookups to the second phone provider",
+             f"It used {h['e_pct']:.0f}% of its November quota"),
+            ("q1", f"{h['morning_pct']:.0f}%", "of weekday-morning lookups wait 2+ min", "Find what is using the workers on weekday mornings",
+             "Waiting only happens 07:00 to 11:00 UTC on weekdays; at other times almost none"),
+        ]),
     ]
-    return "".join(f'<li><b>{escape(a)}</b><span>{escape(b)}</span><em>{escape(c)}</em></li>' for a, b, c in rows)
+    out, n = [], 0
+    for title, items in groups:
+        rows = []
+        for fid, big, unit, action, why in items:
+            n += 1
+            rows.append(f"""<li><div class="amt"><b>{escape(big)}</b><span>{escape(unit)}</span></div>
+<div class="act"><strong>{n}. {escape(action)}</strong><span>{escape(why)}</span></div>
+<button class="why" data-goto="{fid}">See why →</button></li>""")
+        out.append(f'<section class="group"><h3>{escape(title)}</h3><ol class="todo">{"".join(rows)}</ol></section>')
+    return "".join(out)
 
 
 def main():
@@ -206,6 +231,7 @@ def main():
     page = (HERE / "story_template.html").read_text(encoding="utf-8")
     values = {
         "PLOTLY": get_plotlyjs(),
+        "TODO": todo(h),
         "PEOPLE": f"{h['people']:,}",
         "RECORDS": f"{h['records']:,}",
         "CARDS": finding_cards(fs, by),
@@ -218,7 +244,8 @@ def main():
             page = page.replace("%%" + k + "%%", v)
     page = page.replace("%%PLOTLY%%", values["PLOTLY"])  # last, so its text is never scanned
     OUT.write_text(page, encoding="utf-8")
-    print(f"Wrote {OUT} ({OUT.stat().st_size // 1024} KB)")
+    (ROOT / "docs" / "case-study.html").write_text(page, encoding="utf-8")  # served by GitHub Pages
+    print(f"Wrote {OUT} and docs/case-study.html ({OUT.stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":

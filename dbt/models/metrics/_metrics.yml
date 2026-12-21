@@ -23,6 +23,7 @@ models:
         - "finished_at is earlier than the last provider call in ~73% of runs, so time to result means 'result shown to the user'."
         - "Runs that never finished have no time to result; they are counted in never_finished_pct, not dropped."
         - "Medians can't be combined across rows; use has_phone = 'all' for the overall figure."
+        - "Complete weeks only: the data ends on Monday 30 Nov, so that one-day week is left out (it had 16 phone runs). The first week starts Tue 1 Sep (6 days)."
       decision: >
         Where to invest to cut waiting time: worker capacity (queue), the phone
         waterfall (processing per person), or worker reliability (requeued / never finished).

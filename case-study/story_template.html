@@ -176,7 +176,21 @@ h4 { margin:18px 0 6px; }
 .tag.live { background:#E3F2EE; color:var(--good); } .tag.next { background:#FBEDE6; color:var(--accent); }
 @media (max-width:700px) { .outs { grid-template-columns:1fr; } .ba { grid-template-columns:1fr; } .ba .arr { transform:rotate(90deg); } }
 .legend { color:var(--dim); font-size:14px; margin-top:8px; }
-.next { margin-top:30px; padding:16px 20px; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:12px; background:var(--panel); }
+.group { margin:26px 0 0; }
+.group h3 { font-family:var(--serif); font-weight:400; font-size:26px; margin:0 0 10px; }
+.todo { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px; }
+.todo li { display:grid; grid-template-columns:170px 1fr auto; gap:6px 20px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 20px; }
+.todo .amt b { display:block; font-family:var(--serif); font-size:30px; font-weight:600; color:var(--ink); line-height:1.1; }
+.todo .amt span { color:var(--dim); font-size:13px; }
+.todo .act strong { display:block; font-size:17px; }
+.todo .act span { color:var(--dim); font-size:15px; }
+.why { background:none; border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer; color:var(--accent); font-weight:600; font-size:14px; white-space:nowrap; }
+.why:hover { border-color:var(--accent); }
+@media (max-width:700px) { .todo li { grid-template-columns:1fr; } .why { justify-self:start; } }
+.group.next ul { margin:0; padding-left:20px; color:var(--dim); }
+.group.next li { margin:6px 0; }
+.group.next strong { color:var(--text); }
+.next-old { margin-top:30px; padding:16px 20px; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:12px; background:var(--panel); }
 .next span { display:block; color:var(--accent); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
 .steps { display:none; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .steps button { background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; }
@@ -190,19 +204,35 @@ footer { color:var(--dim); font-size:14px; text-align:center; padding:30px 20px;
 <div class="top">
   <div class="brand">Anya <span>for</span> Hyreflow</div>
   <nav class="tabs">
-    <button class="tab on" data-view="findings">Findings</button>
+    <button class="tab on" data-view="todo">What to do</button>
+    <button class="tab" data-view="findings">Findings</button>
     <button class="tab" data-view="how">How it works</button>
   </nav>
 </div>
 
+<!-- ============================ WHAT TO DO =========================== -->
+<main class="view" id="todo">
+<div class="page">
+  <div class="eyebrow">What to do</div>
+  <h2>7 actions, in order of priority.</h2>
+  %%TODO%%
+  <section class="group next">
+    <h3>What I'd build next</h3>
+    <ul>
+      <li><strong>Alerts</strong> when a payment fails, and when a provider's quota is close to running out.</li>
+      <li><strong>Ask Claude about this data in plain English.</strong> First check that it gets these 7 answers right, then let the team use it.</li>
+    </ul>
+  </section>
+</div>
+</main>
+
 <!-- ============================ FINDINGS ============================= -->
-<main class="view" id="findings">
+<main class="view" id="findings" hidden>
 <div class="page">
   <div class="eyebrow">Findings</div>
   <h2>7 questions from the Hyreflow team. Tap one to see the answer.</h2>
   <div class="fcards">%%CARDS%%</div>
   %%PANELS%%
-  <div class="next"><span>Next</span>Alerts for failed payments, and for provider quota before it runs out. Then the team could ask Claude about this data in plain English, after checking it gets these 7 answers right.</div>
 </div>
 </main>
 
@@ -318,7 +348,7 @@ footer { color:var(--dim); font-size:14px; text-align:center; padding:30px 20px;
 </div>
 </main>
 
-<footer>Built by Anya from Hyreflow's sample data, 18 to 21 December 2026 · <a href="https://github.com/Anya9889/hyreflow-take-home">Code</a></footer>
+<footer>Built by Anya from Hyreflow's sample data, 18 to 21 December 2026 · <a href="https://github.com/AnyaPasko/hyreflow-take-home">Code</a></footer>
 
 <script>
 (() => {
