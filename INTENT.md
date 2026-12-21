@@ -33,7 +33,7 @@ This project turns `raw/` into a Postgres analytics database with **clean, teste
 - **Trust before insight.** Every data problem is fixed first, counted and documented.
 - **Define once, reuse everywhere.** The report and any agent read the same metric views.
 - **Deterministic beats clever.** The same question always returns the same number.
-- **Boring tools.** Postgres, dbt, Docker and Evidence. One command.
+- **Boring tools.** Postgres, dbt, Docker and Plotly. One command.
 
 ## Success criteria
 
@@ -51,7 +51,7 @@ This project turns `raw/` into a Postgres analytics database with **clean, teste
 **In**
 - Raw → staging → intermediate → marts, with dbt tests.
 - Metric views + a metric catalogue (definition, grain, caveats, decision informed).
-- **Guided Evidence report**, published to GitHub Pages so it opens from a link:
+- **Guided Plotly report** (one HTML page), published to GitHub Pages so it opens from a link:
   - *Start here:* 7 cards, each a question with its one-line answer.
   - *Each answer page:* answer → what to do → chart with filters → how it's calculated.
   - *Data quality:* problems found and fixed.
@@ -74,7 +74,7 @@ This project turns `raw/` into a Postgres analytics database with **clean, teste
 | Thu 17 | Skeleton + raw load | `make rebuild` loads 16 raw tables on Anya's Mac |
 | Fri 18 | Staging + fixes | One staging model per source; problem list with row counts |
 | Sat 19 | People merge | `people` + `person_source_map` built and tested |
-| Sun 20 | Marts, metrics, report | Evidence report renders from metric views |
+| Sun 20 | Marts, metrics, report | Plotly report renders from metric views |
 | Mon 21 | README, fresh-clone test, send | Repo and report public; email sent |
 
 ## Key decisions
@@ -87,7 +87,7 @@ This project turns `raw/` into a Postgres analytics database with **clean, teste
 | Precision over recall in the merge | Merging two different people is worse than leaving one split |
 | Scraped ↔ CRM match on name + company, never name alone | 288 names repeat in the CRM |
 | Metric views as the semantic layer | One definition for the report and agents, no new tool |
-| Evidence as a static site | Value from a link, with no setup for the reader |
+| Plotly HTML page (not Evidence: it now needs a live server) | Value from a link, with no setup for the reader |
 | Exclude internal/test workspaces | Demo, QA and test accounts aren't customers |
 
 ## Risks

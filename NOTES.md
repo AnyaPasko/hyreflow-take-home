@@ -114,3 +114,7 @@ added when it's found. These become the README's data-problems list and the
 - Google Ads: 15 signups, 7 paid. Generic campaign: $13.0k spend, 4 paying, $0.15 back per $1. Brand search: $5.7k, 3 paying, $0.84 per $1, but brand search mostly captures people who already know Hyreflow.
 - Meta Ads: 13 signups, only 2 paid and both have left. $8.7k spend, $4,330 per paying customer, $0.51 per $1.
 - Attribution matters: 15 signups first came from another channel and searched Google right before signing up. Last-touch would wrongly credit Google.
+
+## Leakage definition tightened (21 Dec)
+- Leakage now means revenue earned, or that should have been earned, but not collected: failed payments never recovered ($2,140) and paid plan kept after cancelling ($1,096). Total $3,236, was $3,518.
+- Moved out to metric_other_money_out: refunded invoice ($199) and credits refunded (~$40) are choices Hyreflow made; stuck runs never charged (~$43) gave the customer no result, so not charging was right and the real loss is provider cost.

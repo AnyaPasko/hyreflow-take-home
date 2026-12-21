@@ -174,8 +174,8 @@ models:
 
   - name: metric_revenue_leakage
     description: >
-      One row per case of revenue we should have collected but didn't, for customer
-      workspaces, with its dollar amount and the reason.
+      One row per case of revenue we earned, or should have earned, but didn't collect,
+      for customer workspaces, with its dollar amount and the reason.
     meta:
       question: "Where are we leaking revenue?"
       asked_by: RevOps
@@ -183,11 +183,24 @@ models:
       leakage_types:
         failed_payment_not_recovered: An invoice failed and no later payment covered it; the customer kept access.
         paid_access_after_cancellation: The customer cancelled but stayed on a paid plan in the product and kept enriching. Valued at the monthly price they cancelled.
-        credits_never_charged_stuck_runs: Runs that found data but got stuck, so the credits were never charged (providers were still paid).
-        credits_refunded: Credits given back to customers.
+      not_leakage:
+        - "Void invoices are corrected duplicates, not lost revenue."
+        - "Refunds (credits or invoices) are choices Hyreflow made, and stuck runs gave the customer no result: see metric_other_money_out."
+      decision: Which billing processes to fix first (payment retries, plan downgrade on cancellation).
+
+  - name: metric_other_money_out
+    description: >
+      Money that went out or was not charged but is not revenue leakage: refunds, and
+      runs that crashed after providers were paid. Customer workspaces only.
+    meta:
+      question: "Where else does money go out, apart from leakage?"
+      asked_by: RevOps
+      grain: one row per case (type x workspace x month)
+      money_out_types:
+        stuck_runs_never_charged: Runs that crashed after finding data, so credits were never charged. The customer got no result; the real loss is the provider cost.
+        credits_refunded: Credits given back to customers, valued at their plan's price per credit.
         invoice_refunded: Subscription payments refunded.
-      not_leakage: "Void invoices are corrected duplicates, not lost revenue."
-      decision: Which billing processes to fix first (payment retries, plan downgrade on cancellation, stuck-run cleanup).
+      decision: Whether refunds or the stuck-run bug need fixing (stuck-run cleanup, refund reasons).
 
   - name: metric_people_source_overlap
     description: Unique people by the combination of sources they appear in (vendor, crm, scraped).

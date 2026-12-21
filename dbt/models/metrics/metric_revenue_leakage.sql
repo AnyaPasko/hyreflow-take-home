@@ -1,5 +1,6 @@
 -- Q7 "Where are we leaking revenue?" (definition in _metrics.yml)
--- One row per leakage case: money we should have collected but didn't.
+-- One row per leakage case: revenue we earned, or should have earned, but didn't collect.
+-- Refunds and uncharged stuck runs are not leakage: see metric_other_money_out.
 -- Customer workspaces only.
 with customers as (
     select workspace_id, workspace_name
@@ -54,60 +55,9 @@ paid_access_after_cancellation as (
              last_subscription.mrr_usd, last_subscription.plan
 ),
 
--- 3. Runs that got stuck after finding data: providers were paid, credits never charged.
-uncharged_stuck_runs as (
-    select
-        'credits_never_charged_stuck_runs'                   as leakage_type,
-        runs.workspace_id,
-        runs.created_month                                   as month,
-        sum(runs.credits_from_calls * coalesce(plans.usd_per_credit, 0)) as amount_usd,
-        count(*) || ' runs, ' || sum(runs.credits_from_calls) || ' credits never charged' as detail
-    from {{ ref('fct_enrich_runs') }} as runs
-    left join {{ ref('int_workspace_plan_at') }} as plan_at
-        on plan_at.workspace_id = runs.workspace_id
-       and runs.created_at >= plan_at.effective_from
-       and runs.created_at < plan_at.effective_to
-    left join {{ ref('stg_plans') }} as plans on plans.plan = plan_at.plan
-    where runs.outcome = 'never_finished' and runs.credits_from_calls > 0
-    group by runs.workspace_id, runs.created_month
-),
-
--- 4. Credits refunded to customers after a charge.
-credit_refunds as (
-    select
-        'credits_refunded'                                   as leakage_type,
-        ledger.workspace_id,
-        date_trunc('month', ledger.entry_at at time zone 'UTC')::date as month,
-        sum(ledger.credits * coalesce(plans.usd_per_credit, 0)) as amount_usd,
-        count(*) || ' refunds, ' || sum(ledger.credits) || ' credits'   as detail
-    from {{ ref('stg_credit_ledger') }} as ledger
-    left join {{ ref('int_workspace_plan_at') }} as plan_at
-        on plan_at.workspace_id = ledger.workspace_id
-       and ledger.entry_at >= plan_at.effective_from
-       and ledger.entry_at < plan_at.effective_to
-    left join {{ ref('stg_plans') }} as plans on plans.plan = plan_at.plan
-    where ledger.kind = 'refund'
-    group by ledger.workspace_id, 3
-),
-
--- 5. Subscription invoices refunded.
-invoice_refunds as (
-    select
-        'invoice_refunded'                                   as leakage_type,
-        workspace_id,
-        date_trunc('month', period_start at time zone 'UTC')::date as month,
-        amount                                               as amount_usd,
-        'Invoice ' || invoice_id || ' refunded'              as detail
-    from {{ ref('stg_invoices') }}
-    where status = 'refunded'
-),
-
 all_cases as (
     select * from failed_payments
     union all select * from paid_access_after_cancellation
-    union all select * from uncharged_stuck_runs
-    union all select * from credit_refunds
-    union all select * from invoice_refunds
 )
 
 select
